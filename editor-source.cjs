@@ -1,9 +1,9 @@
 // The private editor's source, as published to private/editor (admin.cjs) and loaded by the
 // gate test: the editor, the library, and Molly's tutorial (engine, script, button).
-// `gated`: while true, the Tutorial button shows only with ?tutorial=1.
+// `gated`: true would show the Tutorial button only with ?tutorial=1. Off since 2026-12-20 (owner: always visible).
 const {readFileSync}=require("node:fs");
 const path=require("node:path");
-const GATED=true;
+const GATED=false;
 function editorSource(dir=__dirname,{gated=GATED}={}){
   const read=file=>readFileSync(path.join(dir,file),"utf8");
   const script=JSON.parse(read("tutorial.json"));
