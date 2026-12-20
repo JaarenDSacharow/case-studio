@@ -1,5 +1,5 @@
 const {initializeTestEnvironment,assertSucceeds,assertFails}=require("@firebase/rules-unit-testing");
-const {doc,getDoc,setDoc,getDocs,collection,serverTimestamp}=require("firebase/firestore");
+const {doc,getDoc,setDoc,getDocs,collection,serverTimestamp,addDoc,updateDoc,deleteDoc,query,where}=require("firebase/firestore");
 const emails=["jaarensacharow@gmail.com","aaronredacted0013@gmail.com"];
 (async()=>{
  const env=await initializeTestEnvironment({projectId:"demo-case-studio",firestore:{rules:require("fs").readFileSync("firestore.rules","utf8")}});
@@ -54,6 +54,38 @@ const emails=["jaarensacharow@gmail.com","aaronredacted0013@gmail.com"];
     state:"queued",original:"{}",payload:"{}",revision:1,message:"",saved:serverTimestamp()
   }));
   await assertFails(read(login("other@example.com")));
+  // Molly's tutorial help (school-info-app openspec change molly-gamedev-tutorials).
+  const [owner,second]=emails.map(e=>login(e));
+  const ask=(uid,over={})=>({role:"member",tool:"fog",conversation_id:"h-abc123",uid,text:"What is a motive?",
+    block:"brief",step:"brief-motive",status:"pending",created_at:serverTimestamp(),expireAt:new Date(Date.now()+30*86400000),...over});
+  const q=await assertSucceeds(addDoc(collection(second,"molly_help"),ask(emails[1])));
+  await env.withSecurityRulesDisabled(async ctx=>{
+    const f=ctx.firestore();
+    await setDoc(doc(f,"molly_help",q.id+"-a"),{role:"molly",tool:"fog",conversation_id:"h-abc123",uid:emails[1],text:"Why they did it.",reply_to:q.id,kind:"answer"});
+    await setDoc(doc(f,"molly_help_status/bridge"),{at:new Date()});
+    await setDoc(doc(f,"tutorial_audio/start-new"),{hash:"0123456789abcdef",mime:"audio/mpeg",b64:"SUQz",version:1});
+  });
+  const mine=await assertSucceeds(getDocs(query(collection(second,"molly_help"),where("uid","==",emails[1]),where("conversation_id","==","h-abc123"))));
+  if(mine.size!==2)throw Error("a member reads their question and Molly's answer");
+  await assertSucceeds(getDoc(doc(second,"molly_help_status/bridge")));
+  await assertSucceeds(getDoc(doc(second,"tutorial_audio/start-new")));
+  await assertFails(getDoc(doc(owner,"molly_help",q.id)));
+  await assertFails(getDocs(query(collection(owner,"molly_help"),where("uid","==",emails[1]))));
+  for(const over of [{role:"molly"},{status:"answered"},{uid:emails[0]},{text:"x".repeat(1001)},{tool:"xox"},{extra:true},{expireAt:new Date(Date.now()+60*86400000)}])
+    await assertFails(addDoc(collection(second,"molly_help"),ask(emails[1],over)));
+  await assertFails(updateDoc(doc(second,"molly_help",q.id),{status:"pending"}));
+  await assertFails(deleteDoc(doc(second,"molly_help",q.id)));
+  await assertFails(setDoc(doc(second,"molly_help_status/bridge"),{at:new Date()}));
+  await assertFails(setDoc(doc(second,"tutorial_audio/start-new"),{hash:"x"}));
+  for(const db of [env.unauthenticatedContext().firestore(),login("other@example.com")]){
+    await assertFails(addDoc(collection(db,"molly_help"),ask("other@example.com")));
+    await assertFails(getDoc(doc(db,"tutorial_audio/start-new")));
+    await assertFails(getDoc(doc(db,"molly_help_status/bridge")));
+  }
+  await enable(emails[1],false);
+  await assertFails(addDoc(collection(second,"molly_help"),ask(emails[1])));
+  await assertFails(getDoc(doc(second,"tutorial_audio/start-new")));
+  console.log("Molly help checks passed");
   console.log("Access checks passed");
  }finally{await env.cleanup()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -17,7 +17,7 @@ const assert=require("node:assert/strict");
  await put("users/"+second,{enabled:{booleanValue:true}});
  await put("users/"+email,{enabled:{booleanValue:true}});
  await put("private/editor",{html:{stringValue:read("public/index.html","utf8").split("<body>")[1].split("</body>")[0]},
- source:{stringValue:read("public/playable.js","utf8")+"\n"+read("public/studio.js","utf8")+"\n"+read("library.js","utf8")}});
+ source:{stringValue:require("./editor-source.cjs").editorSource(__dirname,{gated:false})}});
  const input=read("login.js","utf8").replace(/^import .*from "firebase\/auth";/m,`
  import {connectFirestoreEmulator} from "firebase/firestore";
  let cb;
@@ -48,6 +48,56 @@ const assert=require("node:assert/strict");
   await page.goto("http://127.0.0.1:8080/");
   await page.click("#google");
   await page.locator("#killer option").first().waitFor({state:"attached"});
+  // Molly's tutorial (school-info-app openspec change molly-gamedev-tutorials): every target is on
+  // the page, the tour walks each block to its question, a question reaches molly_help and Molly's
+  // answer shows, the offline note follows the heartbeat, Escape closes, and nothing is saved.
+  {
+   const script=JSON.parse(read("tutorial.json","utf8"));
+   const CHECK="Anything you need to ask about this so far before we continue?";
+   const missing=[];
+   page.on("console",m=>{if(m.text().startsWith("tutorial target not shown"))missing.push(m.text())});
+   assert.deepEqual(await page.evaluate(s=>window.MollyTutorial.validateScript(s,document),script),[]);
+   await page.click("#tutorial");
+   const panel=page.locator(".mt-panel"),text=()=>panel.locator(".mt-text").innerText();
+   for(const [bi,b] of script.blocks.entries()){
+    for(const s of b.steps){
+     assert.equal(await text(),s.text,"step "+s.id);
+     if(s.id==="brief-people"){await page.waitForTimeout(500);await page.screenshot({path:"tutorial-step.png"})}
+     await panel.getByRole("button",{name:"Next"}).click();
+    }
+    assert.equal(await text(),CHECK);
+    if(bi===0){
+     await panel.locator(".mt-offline").waitFor({state:"visible"});
+     await panel.locator("textarea").fill("What should a case ID look like?");
+     await panel.getByRole("button",{name:"Send"}).click();
+     await panel.locator(".mt-wait").waitFor();
+     let asked=[];
+     for(let i=0;i<50&&!asked.length;i++){
+      const list=await (await fetch(docs+"molly_help",{headers:{Authorization:"Bearer owner"}})).json();
+      asked=(list.documents||[]).filter(d=>d.fields.role.stringValue==="member");
+      if(!asked.length)await page.waitForTimeout(100);
+     }
+     assert.equal(asked.length,1);
+     assert.equal(asked[0].fields.uid.stringValue,email);
+     assert.equal(asked[0].fields.status.stringValue,"pending");
+     const id=asked[0].name.split("/").pop();
+     await put("molly_help/"+id+"-a",{role:{stringValue:"molly"},tool:{stringValue:"fog"},uid:{stringValue:email},
+      conversation_id:asked[0].fields.conversation_id,text:{stringValue:"Use case_ and two digits, like case_02."},
+      reply_to:{stringValue:id},kind:{stringValue:"answer"},created_at:{timestampValue:new Date().toISOString()}});
+     await put("molly_help_status/bridge",{at:{timestampValue:new Date().toISOString()}});
+     await panel.locator(".mt-molly").getByText("Use case_ and two digits, like case_02.").waitFor();
+     await panel.locator(".mt-offline").waitFor({state:"hidden"});
+     await page.screenshot({path:"tutorial.png"});
+    }
+    await panel.getByRole("button",{name:bi+1<script.blocks.length?"Continue":"Finish"}).click();
+   }
+   await panel.getByText("That's the whole tour.",{exact:false}).waitFor();
+   await page.keyboard.press("Escape");
+   assert.equal(await page.locator(".mt-panel,.mt-spot").count(),0);
+   assert.deepEqual(missing,[]);
+   assert.equal(await page.locator("#count").innerText(),"0");
+   console.log("Tutorial walk, checkpoint question and answer, offline note and escape passed");
+  }
   page.on("dialog",d=>d.accept());
   const data=require("../fog-over-the-commons/data/cases/case_01.json");
   await page.fill("#title",data.title);
