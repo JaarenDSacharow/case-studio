@@ -7,7 +7,7 @@
       "id": "start",
       "title": "Starting a case",
       "steps": [
-        { "id": "start-new", "target": "#new", "text": "Hi, I'm Molly. Let's walk through Case Studio together. New case clears the builder for a fresh case brief. It never touches the game's own files." },
+        { "id": "start-new", "target": "#new", "text": "Hey, I'm Molly, Dan's friendly neighborhood assistant. Let's walk through Case Studio together. New case clears the builder for a fresh case brief. It never touches the game's own files." },
         { "id": "start-title", "target": "#title", "text": "Give the case a name, and a case ID like case 02. The editor suggests the first number that's free in the library, but check it against the game folder before the case goes in." }
       ]
     },
