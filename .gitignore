@@ -1,0 +1,12 @@
+.firebase/
+firebase-debug*.log
+*.brief.json
+node_modules/
+.studio-project
+hosted/login.js
+hosted/studio.css
+hosted/*.svg
+firestore-debug.log
+worker*.log
+*.zip
+backups/

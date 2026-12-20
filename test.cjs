@@ -1,0 +1,118 @@
+// Local Chrome integration smoke test. No game files or credentials are served.
+const {pathToFileURL}=require("node:url");
+const {writeFileSync,cpSync}=require("node:fs");
+const {readFileSync,mkdtempSync}=require("node:fs");
+const {join}=require("node:path");
+const {tmpdir}=require("node:os");
+const {spawn}=require("node:child_process");
+const assert=require("node:assert/strict");
+const root=join(__dirname,"public");
+const script=readFileSync(join(root,"studio.js"),"utf8");
+const data=JSON.parse(readFileSync(join(__dirname,"../fog-over-the-commons/data/cases/case_01.json"),"utf8"));
+for (const s of data.suspects)assert(script.includes(s.id+':"'+s.name+'"'));
+for(const id of [...data.rooms,...data.motives,...data.weapons])assert(script.includes('"'+id+'"'));
+const checks=`
+(async()=>{
+ const check=(value,desc)=>{if(!value)throw Error(desc)};
+ const set=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event("input",{bubbles:true}));};
+ check(!form.checkValidity(),"empty should be invalid");
+ set("title","A Wake at the Arkham");
+ set("killer","agatha");
+ check(Array.from($("victim").options).find(o=>o.value==="agatha").disabled,"same guest");
+ set("victim","custom");set("victimText","Ruth Bell");
+ set("weapon_used","broken_bottle");set("murder_location","lobby");
+ set("correct_motive","jealousy");set("motivation","A singer has twice heard her own voice in a room she has never entered.");
+ check(form.checkValidity(),"choices");
+ const original=json();
+ check(brief().victim==="ruth_bell","custom id");
+ $("save").click();
+ check(readStorage().length===1,"save");
+ $("new").click();
+ check($("case_id").value==="case_03","increment");
+ $("archive").click();document.querySelector(".item button").click();
+ check(json()===original,"restore");
+ let blob,filename,promptText;
+ URL.createObjectURL=b=>{blob=b;return "blob:mock";};
+ HTMLAnchorElement.prototype.click=function(){filename=this.download;};
+ $("download").click();
+ check(filename==="case_02.brief.json" && await blob.text()===original,"download");
+ $("new").click();
+ const transfer=new DataTransfer();
+ transfer.items.add(new File([blob],filename));
+ $("file").files=transfer.files;
+ await $("file").onchange();
+ check(json()===original,"round trip");
+ Object.defineProperty(navigator,"clipboard",{value:{writeText:t=>promptText=t}});
+ await $("prompt").onclick();
+ check(promptText.endsWith(original),"full prompt");
+ $("preview").click();
+ check($("body").textContent.includes("ruth_bell"),"preview");
+ modal.close();
+ dirty=false;
+ const full=${JSON.stringify(data)};
+ full.extension={notes:["preserve me",false,null,4]};
+ const upload=async obj=>{
+   const dt=new DataTransfer();
+   dt.items.add(new File([JSON.stringify(obj)],"case_01.json"));
+   $("file").files=dt.files;
+   await $("file").onchange();
+ };
+ await upload(full);
+ check(game && json()===JSON.stringify(full,null,2)+"\\n","unchanged full import");
+ check(!problems(game).length,problems(game).join(", "));
+ $("check").click();modal.close();
+ const pick=(key,i=0)=>{
+   $("section").value=key;
+   $("section").onchange();
+   if(collections.includes(key)){$("record").value=i;$("record").onchange();}
+ };
+ for(const k of Array.from($("section").options,o=>o.value)){
+   pick(k);
+   check($("controls").querySelector("input,textarea,select"),"empty "+k);
+ }
+ pick("phone_calls");
+ const npc=document.querySelector('[data-field="npc"]');
+ npc.value="A different opening.";
+ npc.dispatchEvent(new Event("input",{bubbles:true}));
+ full.phone_calls[0].branches.intro.npc=npc.value;
+ check(JSON.stringify(game)===JSON.stringify(full),"targeted edit");
+ $("save").click();
+ $("new").click();
+ check(!game && $("killer").disabled===false,"back to brief");
+ $("archive").click();document.querySelector(".item button").click();
+ check(JSON.stringify(game)===JSON.stringify(full),"full restore");
+ $("raw").click();
+ const area=$("body").querySelector("textarea");
+ area.value="{";
+ $("body").querySelector("button").click();
+ check(modal.open && game.title===full.title,"invalid raw edit");
+ full.title="A New Title";
+ area.value=JSON.stringify(full);
+ $("body").querySelector("button").click();
+ check(!modal.open && $("name").textContent===full.title,"apply JSON");
+ $("download").click();
+ check(filename==="case_01.json" && JSON.stringify(JSON.parse(await blob.text()))===JSON.stringify(full),"full export");
+ await $("prompt").onclick();
+ check(promptText.endsWith(json())&&promptText.includes("revision"),"revision prompt");
+ game.meetings[0].minute=719;
+ check(problems(game).length>0,"schedule check");
+ await upload({title:"Bad"});
+ check(game.title===full.title,"invalid import");
+ load(${JSON.stringify(data)});
+ $("toast").hidden=true;
+ dirty=false;document.body.dataset.result="passed";
+})().catch(e=>document.body.dataset.result=e.message);`;
+const dir=mkdtempSync(join(tmpdir(),"fog-studio-"));
+cpSync(root,dir,{recursive:true});
+writeFileSync(join(dir,"studio.js"),script+"\n"+checks);
+const chrome=process.env.CHROME||"C:/Program Files/Google/Chrome/Application/chrome.exe";
+ const child=spawn(chrome,["--headless",...process.argv.slice(2),"--disable-gpu","--in-process-gpu","--disable-gpu-shader-disk-cache","--no-first-run","--disable-background-networking","--user-data-dir="+mkdtempSync(join(tmpdir(),"fog-test-")),"--window-size=1360,1000","--virtual-time-budget=2000","--dump-dom","--screenshot="+join(__dirname,"studio-preview.png"),pathToFileURL(join(dir,"index.html")).href],{windowsHide:true,timeout:18000});
+ let html="";
+ child.stdout.on("data",buf=>html+=buf);
+ child.stderr.on("data",buf=>{if(process.env.DEBUG)process.stderr.write(buf);});
+ child.on("close",code=>{
+
+   assert.equal(code,0);
+   assert.equal(html.match(/data-result="([^"]*)"/)?.[1],"passed",html.match(/data-result="([^"]*)"/)?.[1]||html.slice(0,720));
+   console.log("Case Studio checks passed");
+ });

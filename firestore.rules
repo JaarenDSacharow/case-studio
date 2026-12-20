@@ -1,0 +1,48 @@
+// users/{lowercase Google email}: enabled (boolean). Admin-only membership.
+// private/editor: html and source (strings). Admin-only releases.
+// cases/{random id}: JSON strings payload and original, revision (int),
+// state and message (strings), saved (server timestamp). Shared library.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function invited() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() in ['jaarensacharow@gmail.com', 'aaronredacted0013@gmail.com'];
+    }
+    match /users/{email} {
+      allow get: if invited() && request.auth.token.email.lower() == email;
+    }
+    function member() {
+      return invited()
+        && get(/databases/$(database)/documents/users/$(request.auth.token.email.lower())).data.enabled == true;
+    }
+    match /private/editor {
+      allow get: if member();
+    }
+    match /cases/{id} {
+      function validCase(d, revision) {
+        return id.matches('[a-zA-Z0-9]{20}')
+          && d.keys().hasOnly(['payload','original','state','saved','revision','message'])
+          && d.payload is string && d.payload.size() > 0 && d.payload.size() <= 800000
+          && d.original is string && d.original.size() <= 16000
+          && d.message == '' && d.saved == request.time
+          && d.revision is int && d.revision == revision
+          && (d.state == 'saved' || (d.original == d.payload && (
+            (d.state == 'requested' && request.auth.token.email.lower() == 'aaronredacted0013@gmail.com') ||
+            (d.state == 'queued' && request.auth.token.email.lower() == 'jaarensacharow@gmail.com'))));
+      }
+      allow read: if member();
+      allow create: if member() && validCase(request.resource.data, 1);
+      allow update: if member() && validCase(request.resource.data, resource.data.revision + 1)
+        && (resource.data.state != 'requested' || request.resource.data.state == 'saved'
+          || (request.resource.data.state == 'queued' && request.resource.data.payload == resource.data.payload))
+        && (!(resource.data.state in ['queued','running']) ||
+          (request.auth.token.email.lower() == 'jaarensacharow@gmail.com'
+          && request.resource.data.state == 'saved'));
+      allow delete: if member() && !(resource.data.state in ['requested','queued','running']);
+    }
+  }
+}

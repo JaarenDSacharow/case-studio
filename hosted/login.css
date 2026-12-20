@@ -1,0 +1,15 @@
+#gate{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at top,#335152,#0b2024 78%)}
+#gate section{width:min(440px,100%);padding:0;background:#faf7ef;border:1px solid #bda373;box-shadow:0 22px 70px #020e1159;text-align:center;overflow:hidden;border-radius:12px}
+.scene{position:relative;border-bottom:2px solid #b99b63}
+.scene img:first-child{display:block;width:100%}
+.scene .seal{position:absolute;width:62px;left:50%;bottom:0;transform:translate(-50%,50%);border-radius:50%;background:var(--ink);padding:5px;border:2px solid var(--gold)}
+.signin{padding:48px clamp(15px,6vw,45px) 16px}
+.signin small{color:#795828}
+#gate h1{font:normal 42px/1.15 Georgia,serif;margin:10px 0}
+.signin p{color:#465858;margin:0 0 26px;line-height:1.5}
+#google{background:white;color:#202124;border:1px solid #747775;border-radius:24px;width:100%;min-height:46px;gap:12px}
+#google:hover{background:#eff4fa}
+#google:disabled{opacity:.6;cursor:wait}
+#google svg{width:20px;height:20px;stroke:none}
+#message{color:#853d28;font-size:14px;margin-top:14px;min-height:40px}
+@media(max-width:700px){nav,.actions{flex-wrap:wrap}.actions{gap:3px}.actions button{padding:8px}}

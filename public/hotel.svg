@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 172">
+<defs>
+<linearGradient id="s" x2="0" y2="1"><stop stop-color="#10272b"/><stop offset="1" stop-color="#668481"/></linearGradient>
+<pattern id="p" width="13" height="21" patternUnits="userSpaceOnUse"><path fill="#152d31" d="M0 0h13v21H0z"/><path stroke="#987e55" stroke-width=".6" fill="#091e21" d="M3 17V5h6v12zM1 18h10M6 6v10M3 10h6"/></pattern>
+<pattern id="l" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h4" stroke="#081e21" opacity=".24"/></pattern>
+<g id="tower" stroke="#c4a16a" stroke-width=".85"><path fill="url(#p)" d="M-19 170V76h38v94"/>
+<path fill="#122629" d="M-24 77h48l-5-6-5-23H-14l-5 23zM-14 47h28L0 28ZM0 28V8m0 4 10 3-10 3M-22 73h44M-17 51h34M-15 70V55m30 0v15"/>
+<path fill="#efc984" d="M-4 66V55q4-7 8 0v11z"/><path d="M0 52v14M-4 59h8" stroke="#132b2c"/></g>
+<g id="wing"><path fill="url(#p)" stroke="#bf9c62" d="M123 167V92h97v75"/><path fill="#13252a" stroke="#c19e66" d="M120 93h102l-12-21h-77zM124 89h96M126 112h93M126 132h93"/><use href="#tower" transform="translate(126 37) scale(.74)"/><use href="#tower" transform="translate(201 0)"/><path fill="#ecc381" d="M146 110V95h6v15m9 39v-13h5v13m32-49V87h6v13"/></g>
+<linearGradient id="mist" x2="0" y2="1"><stop stop-color="#10272b" stop-opacity="0"/><stop offset="1" stop-color="#10272b"/></linearGradient>
+</defs>
+<path fill="url(#s)" d="M0 0h480v172H0z"/>
+<circle cx="334" cy="65" r="42" fill="#edd7a2"/><circle cx="334" cy="65" r="47" stroke="#d0bb8a" fill="none" opacity=".43"/>
+<path fill="#2b494b" d="M0 98h20V78l12-16 12 16v19h19V85h13V64h5v21h24v31h249V97h23V75l14-14 13 14v28h13V86h12V68h5v18h15v10h31v76H0z"/>
+<path fill="#152e30" d="M0 118h30v-17h24v29h16v-22l13-11 14 11v15h288v-18h17v22h18V98h30v23h30v51H0z"/>
+<path fill="#90a19a" opacity=".55" d="M0 79 192 76 0 73zm480-28-187 6 187 1zm0 53-124 8 124-3zM0 122l155-1L0 114z"/>
+<path fill="url(#l)" d="M0 0h480v172H0z"/>
+<use href="#wing"/><use href="#wing" transform="translate(480) scale(-1 1)"/>
+<path stroke="#c4a16a" fill="url(#p)" d="M217 168V72h46v96z"/>
+<path stroke="#c4a16a" fill="#11272b" d="M214 74h52l-26-25zM224 69h32l-16-12zM217 93h46v19h-46zM217 116h46M217 119h46M223 119v45m34 0v-45"/>
+<text font-family="Georgia,serif" x="240" y="105" fill="#f7d29a" font-size="9" text-anchor="middle">ARKHAM</text>
+<path d="M230 163v-29a10 10 0 0 1 20 0v29" fill="#dcb377"/><path d="M240 124v40m-10-28h20" stroke="#15292a" stroke-width="2"/>
+<path d="M347 40q7-2 9 3 4-7 12-6-9 2-12 10-3-6-9-7m-29 12q4-1 6 2 2-4 7-4-5 2-7 7z" fill="#10272b"/>
+<path d="M0 135h480v37H0z" fill="url(#mist)"/></svg>

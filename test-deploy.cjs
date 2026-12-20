@@ -1,0 +1,16 @@
+const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
+const run=require("./deploy.cjs");
+const dir=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"studio-test-"));
+for(const name of ["hosted","firebase.json",".studio-project"])fs.cpSync(path.join(__dirname,name),path.join(dir,name),{recursive:true});
+const calls=[];
+const fake=(...args)=>calls.push(args.join(" "));
+assert.throws(()=>run(["--existing","other"],fake,dir));
+run(["--deploy"],fake,dir);
+assert.match(calls[2],/firestore:rules/);
+assert.match(calls[3],/admin.cjs publish/);
+assert.match(calls[4],/hosting --project fog-case-studio-5dc38531/);
+fs.writeFileSync(path.join(dir,"hosted","studio.js"),"");
+assert.throws(()=>run(["--deploy"],fake,dir),/hosted files/);
+fs.writeFileSync(path.join(dir,".studio-project"),"other");
+assert.throws(()=>run(["--deploy"],fake,dir),/Unexpected Case Studio/);
+console.log("Simulation passed");

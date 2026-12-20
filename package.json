@@ -1,0 +1,13 @@
+{
+  "name": "fog-case-studio",
+  "private": true,
+  "dependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "esbuild": "^0.28.2",
+    "firebase": "^12.19.0",
+    "playwright-core": "^1.66.1"
+  },
+  "devDependencies": {
+    "firebase-tools": "^16.0.1"
+  }
+}

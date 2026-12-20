@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case Studio · Fog Over the Commons</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="icon" href="seal.svg">
+<script defer src="playable.js"></script>
+<script defer src="studio.js"></script>
+</head>
+<body>
+<header><nav><img src="seal.svg" alt="" width="49"><div class="brand">Fog Over the Commons<small>CASE STUDIO</small></div>
+<div class="actions"><button id="archive"><svg><use href="#folder"/></svg>My cases <span id="count">0</span></button><button id="new">＋ New case</button></div></nav></header>
+<main>
+<section>
+<div class="top"><h1>Case builder</h1><button id="import"><svg><use href="#upload"/></svg>Import JSON</button></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<form id="form" autocomplete="off">
+<div id="builder">
+<div class="pair title"><label>Case name<input id="title" required maxlength="120" placeholder="Enter a case name"></label>
+<label>Case ID<input id="case_id" required pattern="case_[0-9]{2,}" maxlength="18" title="Use case_ followed by two or more digits" spellcheck="false"></label></div>
+<h2><b>01</b> The people</h2>
+<div class="pair" id="people"></div>
+<h2><b>02</b> The crime</h2>
+<div class="pair" id="crime"></div>
+<h2><b>03</b> The motive</h2>
+<div id="motive"></div>
+<label class="story">Case description <span>Private author notes</span><textarea required id="motivation" rows="4" placeholder="What happened between them? What is the killer trying to hide?"></textarea></label>
+</div>
+<div id="editor" hidden>
+<div class="pair"><label>Section<select id="section"></select></label><label id="recordLabel">Record<select id="record"></select></label></div>
+<div class="tools"><button id="check" type="button">Check case</button><button id="raw" type="button">Edit JSON</button></div>
+<div id="controls"></div>
+</div>
+<div class="bottom"><button type="button" id="save"><svg><use href="#saveIcon"/></svg>Save draft</button><span id="status" role="status">Saved cases stay in this browser.</span></div>
+</form>
+</section>
+<aside>
+<div class="cover">
+<div class="tag"><span>ARKHAM HOTEL</span><span id="serial"></span></div>
+<img src="hotel.svg" alt="">
+</div>
+<div class="summary">
+<small id="badge">CASE BRIEF</small>
+<h3 id="name">Untitled case</h3>
+<dl id="summary"></dl>
+<p id="excerpt"></p>
+<div class="export">
+<button id="download" form="form" type="submit"><svg><use href="#down"/></svg>Download JSON</button>
+<button id="prompt"><svg><use href="#copy"/></svg>Copy prompt</button>
+</div>
+<button id="preview">View JSON <span aria-hidden="true">↗</span></button>
+</div>
+</aside>
+</main>
+<dialog id="modal"><div class="top"><h2 id="modalTitle"></h2><button id="close" aria-label="Close">×</button></div><div id="body"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg">
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v11zM3 11h18"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M3 16v5h18v-5"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="1"/><path d="M16 5V3H3v13h2"/></symbol>
+<symbol id="saveIcon" viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-8h10v8"/></symbol>
+</svg>
+</body></html>
