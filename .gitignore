@@ -10,3 +10,4 @@ firestore-debug.log
 worker*.log
 *.zip
 backups/
+tutorial*.png

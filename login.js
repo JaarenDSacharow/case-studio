@@ -1,6 +1,6 @@
 import {initializeApp} from "firebase/app";
 import {initializeAuth,browserSessionPersistence,browserPopupRedirectResolver,GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signOut} from "firebase/auth";
-import {getFirestore,doc,onSnapshot,collection,runTransaction,serverTimestamp} from "firebase/firestore";
+import {getFirestore,doc,onSnapshot,collection,runTransaction,serverTimestamp,getDoc,addDoc,query,where} from "firebase/firestore";
 import config from "./web-config.json";
 
 const app=initializeApp(config);
@@ -13,6 +13,7 @@ provider.setCustomParameters({prompt:"select_account"});
 let stop, stopMembership, timer, mounted=false, reason="";
 async function lock(message){
   clearTimeout(timer);
+  window.MollyTutorial?.stop();
   stop?.();
   stopMembership?.();
   reason=message;
@@ -66,6 +67,19 @@ onAuthStateChanged(auth,user=>{
           else tx.delete(ref);
         });
         return ref.id;
+      },
+      // Molly's tutorial (school-info-app openspec change molly-gamedev-tutorials): questions in
+      // molly_help, answered by Molly's bridge on the owner's PC; narration in tutorial_audio.
+      help:{
+        async clip(id){const s=await getDoc(doc(db,"tutorial_audio",id));return s.exists()?s.data():null},
+        ask:({conversationId,text,block,step})=>addDoc(collection(db,"molly_help"),{
+          role:"member",tool:"fog",conversation_id:conversationId,uid:user.uid,text:text.slice(0,1000),block,step,
+          status:"pending",created_at:serverTimestamp(),expireAt:new Date(Date.now()+30*86400000)
+        }),
+        watch:(conversationId,cb)=>onSnapshot(query(collection(db,"molly_help"),where("uid","==",user.uid),
+          where("conversation_id","==",conversationId)),s=>cb(s.docs.map(d=>({id:d.id,role:d.data().role,text:d.data().text,
+          at:d.data().created_at?.toMillis?.()??Date.now()}))),()=>{}),
+        watchStatus:cb=>onSnapshot(doc(db,"molly_help_status","bridge"),s=>cb(s.data()?.at?.toMillis?.()??null),()=>cb(null))
       }
     };
     document.body.innerHTML=html;

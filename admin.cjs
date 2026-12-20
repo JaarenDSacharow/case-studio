@@ -40,7 +40,7 @@ async function main(){
   if(process.argv[2]!=="publish" || JSON.stringify(await users())!==JSON.stringify([...accounts].sort()))throw Error("Check users");
   const read=file=>readFileSync("public/"+file,"utf8");
   const html=read("index.html").split("<body>")[1].split("</body>")[0];
-  const source=read("playable.js")+"\n"+read("studio.js")+"\n"+readFileSync("library.js","utf8");
+  const source=require("./editor-source.cjs").editorSource(__dirname);
   await fs(":commit",{writes:[{update:{name:db+"/private/editor",fields:{
     html:{stringValue:html},source:{stringValue:source}
   }}}]});

@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "tool": "fog",
+  "safeClicks": [],
+  "blocks": [
+    {
+      "id": "start",
+      "title": "Starting a case",
+      "steps": [
+        { "id": "start-new", "target": "#new", "text": "Hi, I'm Molly. Let's walk through Case Studio together. New case clears the builder for a fresh case brief. It never touches the game's own files." },
+        { "id": "start-title", "target": "#title", "text": "Give the case a name, and a case ID like case 02. The editor suggests the first number that's free in the library, but check it against the game folder before the case goes in." }
+      ]
+    },
+    {
+      "id": "brief",
+      "title": "The brief",
+      "steps": [
+        { "id": "brief-people", "target": "#people", "text": "First, the people. Choose the killer and the victim from the hotel's guests. Custom lets you add someone new." },
+        { "id": "brief-crime", "target": "#crime", "text": "Then the crime: the weapon, and the room where it happened." },
+        { "id": "brief-motive", "target": "#motive", "text": "Pick the motive the player has to uncover." },
+        { "id": "brief-notes", "target": "#motivation", "text": "The case description is for private author notes: what really happened between them, and what the killer is trying to hide. Players never see it, so spoil away." }
+      ]
+    },
+    {
+      "id": "library",
+      "title": "Saving and the shared library",
+      "steps": [
+        { "id": "library-save", "target": "#save", "text": "Save draft keeps the brief in the shared library, even if it isn't finished yet." },
+        { "id": "library-status", "target": "#status", "text": "This line tells you what happened last: saved, a clash with the other editor's save, or how far a generation has got." },
+        { "id": "library-archive", "target": "#archive", "text": "My cases is the shared library. You both see and edit the same cases, and deleting one deletes it for everyone, so download a backup of anything you care about." }
+      ]
+    },
+    {
+      "id": "generate",
+      "title": "Turning a brief into a playable case",
+      "steps": [
+        { "id": "generate-request", "target": "#archive", "text": "When a brief is ready, open it from My cases and choose Request generation. The owner reviews it and runs the generation on their PC. It can take a while, so feel free to close the tab and check back later." },
+        { "id": "generate-badge", "target": "#badge", "text": "When the case comes back, this label changes to Playable case. Even if its checks pass, look over the solution and play a timed route before it goes into the game." }
+      ]
+    },
+    {
+      "id": "refine",
+      "title": "Refining a playable case",
+      "steps": [
+        { "id": "refine-sections", "target": "#form", "text": "With a playable case open, this side becomes an editor. Choose a Section, then a Record, to change schedules, dialogue, dossier facts and interviews. Keep the IDs as they are: changing one doesn't update the places that refer to it." },
+        { "id": "refine-check", "target": "#form", "text": "Check case runs some basic consistency checks, and Edit JSON lets you add or remove whole records. You can save unfinished work at any time." },
+        { "id": "refine-calls", "target": "#form", "text": "For phone calls, choose a call, then who's on the line: Anonymous, Gore, Hash, Kilt, Nux or someone else. Then update the dialogue to suit the caller." }
+      ]
+    },
+    {
+      "id": "export",
+      "title": "Taking it to the game",
+      "steps": [
+        { "id": "export-download", "target": "#download", "text": "Download JSON saves the case as a file, ready for the game folder. Back up the original before you replace anything." },
+        { "id": "export-prompt", "target": "#prompt", "text": "Copy prompt copies the instructions and the case together, ready to paste into the game's Codex workspace with your revision request." },
+        { "id": "export-preview", "target": "#preview", "text": "View JSON shows exactly what will be downloaded." },
+        { "id": "export-import", "target": "#import", "text": "And Import JSON opens a brief or a playable case as a separate draft. Importing never changes the game folder. That's the tour!" }
+      ]
+    }
+  ]
+}

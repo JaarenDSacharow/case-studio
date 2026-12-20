@@ -22,6 +22,32 @@ service cloud.firestore {
     match /private/editor {
       allow get: if member();
     }
+    // Molly's tutorial help (school-info-app openspec change molly-gamedev-tutorials).
+    // A member asks in molly_help and reads only their own conversations. Only Molly's bridge
+    // (Admin SDK, on the owner's PC) writes answers, claims and the heartbeat; clients never
+    // update or delete. tutorial_audio holds the pre-rendered narration, members read only.
+    function validQuestion(d) {
+      return d.keys().hasOnly(['role','tool','conversation_id','uid','text','block','step','status','created_at','expireAt'])
+        && d.keys().hasAll(['role','tool','conversation_id','uid','text','block','step','status','created_at','expireAt'])
+        && d.role == 'member' && d.tool == 'fog' && d.status == 'pending'
+        && d.conversation_id is string && d.conversation_id.matches('h-[a-z0-9]{6,40}')
+        && d.uid == request.auth.uid
+        && d.text is string && d.text.size() >= 1 && d.text.size() <= 1000
+        && d.block is string && d.block.size() <= 48 && d.step is string && d.step.size() <= 48
+        && d.created_at == request.time
+        && d.expireAt is timestamp && d.expireAt > request.time
+        && d.expireAt < request.time + duration.value(31, 'd');
+    }
+    match /molly_help/{message} {
+      allow read: if member() && resource.data.uid == request.auth.uid;
+      allow create: if member() && validQuestion(request.resource.data);
+    }
+    match /molly_help_status/{status} {
+      allow get: if member();
+    }
+    match /tutorial_audio/{clip} {
+      allow get: if member();
+    }
     match /cases/{id} {
       function validCase(d, revision) {
         return id.matches('[a-zA-Z0-9]{20}')
